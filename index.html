@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#4b087d"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Missão 30 — Quadro de tarefas</title>
 <style>
 :root{--purple:#820ad1;--deep:#4b087d;--lav:#eee2f7;--ink:#21152b;--muted:#766b80;--bg:#f7f4fa;--card:#fff;--green:#21a179}
@@ -12,6 +12,7 @@ main{max-width:1000px;margin:-15px auto 40px;padding:0 14px}.panel{background:va
 .hero{display:grid;grid-template-columns:110px 1fr;gap:16px;align-items:center}
 .avatar{width:100px;height:100px;border-radius:24px;background:var(--lav);display:grid;place-items:center;font-size:58px;border:3px solid #d9b8f0;overflow:hidden}
 .avatar img{width:100%;height:100%;object-fit:cover}
+.avatar-tools{display:flex;flex-direction:column;gap:6px;align-items:flex-start}.avatar-tools input{font-size:.75rem;max-width:190px}.avatar-tools button{font-size:.78rem;padding:7px 9px}
 .kicker{color:var(--muted);font-size:.85rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
 .levelrow{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin:8px 0}
 .level{font-weight:800;font-size:1.3rem;color:var(--purple)}.xp{color:var(--muted);font-size:.9rem}
@@ -27,7 +28,8 @@ button{border:0;border-radius:10px;padding:10px 13px;background:var(--purple);co
 <header><div class="wrap"><h1>Missão 30 ⚔️</h1><p>Transforme cada tarefa concluída em XP. Um passo de cada vez.</p></div></header>
 <main>
 <section class="panel hero">
- <div class="avatar" id="avatar" title="Espaço para sua foto">🛡️</div>
+ <div class="avatar" id="avatar" title="Seu cavaleiro">🛡️</div>
+ <div class="avatar-tools"><label for="photoInput">Escolher foto PNG/JPG</label><input id="photoInput" type="file" accept="image/png,image/jpeg,image/webp"><button type="button" class="secondary" id="removePhoto">Remover foto</button></div>
  <div><div class="kicker">Seu cavaleiro</div><div class="levelrow"><span class="level" id="level">Level 1</span><span class="xp" id="xpText">0 XP</span></div>
  <div class="track" aria-label="Progresso de XP"><div class="fill" id="xpBar"></div></div>
  <div class="stats"><span class="stat"><b id="doneCount">0</b> / 47 tarefas</span><span class="stat"><b id="percent">0%</b> concluído</span><span class="stat" id="rank">Aprendiz</span></div></div>
@@ -92,6 +94,25 @@ const tasks=[
 ];
 const total=tasks.length, xpEach=100, maxXP=total*xpEach;
 const saved=JSON.parse(localStorage.getItem("missao30")||"[]");
+// FOTO DO CAVALEIRO: a imagem escolhida é guardada neste navegador.
+const photoKey="missao30_cavaleiro_foto";
+function showKnightPhoto(dataUrl){
+ const avatar=el("avatar");
+ avatar.innerHTML="";
+ if(dataUrl){const img=document.createElement("img");img.src=dataUrl;img.alt="Foto do cavaleiro";avatar.appendChild(img);}
+ else avatar.textContent="🛡️";
+}
+const savedPhoto=localStorage.getItem(photoKey);
+if(savedPhoto) showKnightPhoto(savedPhoto);
+el("photoInput").addEventListener("change",event=>{
+ const file=event.target.files && event.target.files[0];
+ if(!file)return;
+ if(!file.type.startsWith("image/")){alert("Escolha um arquivo de imagem PNG, JPG ou WEBP.");return;}
+ const reader=new FileReader();
+ reader.onload=()=>{try{localStorage.setItem(photoKey,reader.result);showKnightPhoto(reader.result);}catch(e){alert("A imagem é grande demais para salvar. Escolha um PNG/JPG menor.");}};
+ reader.readAsDataURL(file);
+});
+el("removePhoto").addEventListener("click",()=>{localStorage.removeItem(photoKey);el("photoInput").value="";showKnightPhoto(null);});
 let completed=new Set(saved);
 const el=id=>document.getElementById(id);
 function levelFor(done){return done===total?30:Math.min(29,1+Math.floor(done*29/total));}
@@ -120,4 +141,4 @@ function render(){
 el("search").addEventListener("input",render);el("filter").addEventListener("change",render);
 el("reset").addEventListener("click",()=>{if(confirm("Zerar todas as tarefas concluídas e o XP?")){completed.clear();localStorage.removeItem("missao30");render();}});
 render();
-</script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script></body></html>
+</script></body></html>
