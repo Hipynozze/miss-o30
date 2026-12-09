@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#4b087d"><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Missão 30 — Quadro de tarefas</title>
+<style>
+:root{--purple:#820ad1;--deep:#4b087d;--lav:#eee2f7;--ink:#21152b;--muted:#766b80;--bg:#f7f4fa;--card:#fff;--green:#21a179}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:linear-gradient(125deg,var(--deep),var(--purple));color:#fff;padding:24px 18px 30px}
+.wrap{max-width:1000px;margin:auto}h1{margin:0;font-size:clamp(1.5rem,4vw,2.2rem)}header p{margin:6px 0 0;color:#ead8f7}
+main{max-width:1000px;margin:-15px auto 40px;padding:0 14px}.panel{background:var(--card);border-radius:18px;padding:18px;box-shadow:0 6px 24px #32104a0d;margin-bottom:16px}
+.hero{display:grid;grid-template-columns:110px 1fr;gap:16px;align-items:center}
+.avatar{width:100px;height:100px;border-radius:24px;background:var(--lav);display:grid;place-items:center;font-size:58px;border:3px solid #d9b8f0;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.kicker{color:var(--muted);font-size:.85rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.levelrow{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin:8px 0}
+.level{font-weight:800;font-size:1.3rem;color:var(--purple)}.xp{color:var(--muted);font-size:.9rem}
+.track{height:13px;border-radius:20px;background:#eee8f3;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,#a64ce0,var(--purple));transition:width .3s}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.stat{background:#f6effb;border-radius:12px;padding:8px 12px;font-size:.9rem}.stat b{color:var(--purple)}
+.toolbar{display:flex;gap:9px;flex-wrap:wrap;align-items:center}.toolbar input,.toolbar select{border:1px solid #e2d8e9;background:#fff;border-radius:10px;padding:10px;font:inherit;min-width:0}.toolbar input{flex:1;min-width:180px}
+h2{font-size:1.15rem;margin:0 0 12px}.tasks{display:grid;gap:9px}.task{display:flex;gap:12px;align-items:flex-start;border:1px solid #eee7f3;border-radius:13px;padding:12px;background:#fff;transition:background .2s}.task.done{background:#f5f1f7}.task input{accent-color:var(--purple);width:20px;height:20px;margin:2px 0 0;flex-shrink:0}.task label{flex:1;cursor:pointer}.task.done label{text-decoration:line-through;color:#93899b}.num{color:#a18baF;font-size:.82rem;font-weight:700;margin-right:5px}.tag{font-size:.72rem;background:#f0e4f8;color:#6b2198;border-radius:20px;padding:3px 8px;white-space:nowrap}
+.footer{color:var(--muted);font-size:.85rem;text-align:center;padding:8px}
+button{border:0;border-radius:10px;padding:10px 13px;background:var(--purple);color:#fff;font-weight:700;cursor:pointer}button.secondary{background:#f0e4f8;color:var(--deep)}button:hover{filter:brightness(.96)}
+@media(max-width:560px){.hero{grid-template-columns:75px 1fr}.avatar{width:72px;height:72px;font-size:42px;border-radius:18px}.panel{padding:14px}.tag{display:none}}
+</style></head>
+<body>
+<header><div class="wrap"><h1>Missão 30 ⚔️</h1><p>Transforme cada tarefa concluída em XP. Um passo de cada vez.</p></div></header>
+<main>
+<section class="panel hero">
+ <div class="avatar" id="avatar" title="Espaço para sua foto">🛡️</div>
+ <div><div class="kicker">Seu cavaleiro</div><div class="levelrow"><span class="level" id="level">Level 1</span><span class="xp" id="xpText">0 XP</span></div>
+ <div class="track" aria-label="Progresso de XP"><div class="fill" id="xpBar"></div></div>
+ <div class="stats"><span class="stat"><b id="doneCount">0</b> / 47 tarefas</span><span class="stat"><b id="percent">0%</b> concluído</span><span class="stat" id="rank">Aprendiz</span></div></div>
+</section>
+<section class="panel"><div class="toolbar">
+<input id="search" placeholder="Buscar tarefa…" aria-label="Buscar tarefa">
+<select id="filter" aria-label="Filtrar tarefas"><option value="all">Todas as tarefas</option><option value="open">Pendentes</option><option value="done">Concluídas</option></select>
+<button class="secondary" id="reset">Zerar progresso</button>
+</div></section>
+<section class="panel"><h2>Suas missões</h2><div class="tasks" id="tasks"></div></section>
+<div class="footer">Seu progresso fica salvo neste navegador. Ao concluir as 47 tarefas, você alcança o Level 30.</div>
+</main>
+<script>
+const tasks=[
+["Instalar Claude Code e Open Code no Termux","Tecnologia"],
+["Usar Gemini para interagir com a agenda e adicionar tarefas","Organização"],
+["Usar IA para integrar e analisar meus investimentos","Investimentos"],
+["Criar firmware de tamagochi para ESP32-CYD na mesa (usar IA do Cursor)","Projeto"],
+["Criar tamagothi Marcela: conectar ao Wi-Fi e ter saída de som para falar pelo celular","Projeto"],
+["Entregar documentação: certidão de nascimento da Estácio","Pessoal"],
+["Cuidar da saúde: correr e fazer exercícios diariamente","Saúde"],
+["Responder relatório de missão: término, expid, lugar de gesse e missa","Trabalho"],
+["Engenharia reversa do aplicativo multimídia: usar REA, Ghidra e Claude Code","Tecnologia"],
+["Tirar queixar da boca","Pessoal"],
+["Estudar os gráficos de investimentos","Investimentos"],
+["Integrar Gemini com meus apps externos do Google","Tecnologia"],
+["Usar IA para estudar mais","Estudos"],
+["Passar PDFs da PMPE para o Google Drive","Organização"],
+["Marcar exame de audiometria particular (Clínica SIM?)","Saúde"],
+["Colocar na agenda: ir ao otorrino dia 28/01/2027","Agenda"],
+["Comprar ligas para manutenção de celulares","Compras"],
+["Usar IA para criar Canva das minhas tarefas","Projeto"],
+["Criar app de treino A, B, C","Projeto"],
+["Estudar sobre Warren Buffett","Estudos"],
+["Imprimir CRLV do meu carro","Carro"],
+["Pegar cadeado na CGM para armário na SSD","Trabalho"],
+["Trocar embreagem do carro","Carro"],
+["Voltar à academia","Saúde"],
+["Ensinar painho a usar Claude Code e auxiliar nos trabalhos dele","Família"],
+["Treinar para TAF","Saúde"],
+["Fazer cursos de IA da Fundação Bradesco","Estudos"],
+["Trocar bateria do celular da Marcela","Manutenção"],
+["Comprar Brasil emborrachado","Compras"],
+["Colocar gasolina Podium","Carro"],
+["Postar meu projeto cyberdeck passo a passo no GitHub","Projeto"],
+["Assistir Loucademia de Polícia","Lazer"],
+["Ver edital da PPPE e PCPE","Estudos"],
+["Tomar remédio de verme","Saúde"],
+["Fazer doação para igreja","Pessoal"],
+["Colocar na agenda: otorrino em 28/01/2027 (colocar dia antes)","Agenda"],
+["Andar de patinete elétrico com Marcela","Lazer"],
+["Estudar cálculo proposicional, tabela-verdade e probabilidade","Estudos"],
+["Ligar alarme do carro e verificar se dispara","Carro"],
+["Confessar-se e ir à igreja","Pessoal"],
+["Colar puxador da porta do Uno","Carro"],
+["Comprar anel de namoro para Marcela","Compras"],
+["Comprar kit Voxx para carro e baba de camelo","Compras"],
+["Criar servidor AdGuard DNS bloqueador de anúncios","Tecnologia"],
+["Olhar alimentação do app Clementino","Pessoal"],
+["Colocar na agenda cancelar IA Google antes de 28/08/2027 para não cobrar no cartão","Agenda"],
+["Ajeitar e fiscalizar postura da coluna","Saúde"]
+];
+const total=tasks.length, xpEach=100, maxXP=total*xpEach;
+const saved=JSON.parse(localStorage.getItem("missao30")||"[]");
+let completed=new Set(saved);
+const el=id=>document.getElementById(id);
+function levelFor(done){return done===total?30:Math.min(29,1+Math.floor(done*29/total));}
+function render(){
+ const done=completed.size, level=levelFor(done), xp=done*xpEach;
+ el("level").textContent=`Level ${level}${level===30?" — Missão completa!":""}`;
+ el("xpText").textContent=`${xp} / ${maxXP} XP`;
+ el("xpBar").style.width=(xp/maxXP*100)+"%";
+ el("doneCount").textContent=done;el("percent").textContent=Math.round(done/total*100)+"%";
+ el("rank").textContent=level===30?"Cavaleiro lendário":level>=20?"Cavaleiro veterano":level>=10?"Escudeiro": "Aprendiz";
+ const q=el("search").value.toLocaleLowerCase("pt-BR"), f=el("filter").value;
+ el("tasks").innerHTML="";
+ tasks.forEach((t,i)=>{
+  const isDone=completed.has(i);
+  if(f==="done"&&!isDone||f==="open"&&isDone||!t[0].toLocaleLowerCase("pt-BR").includes(q))return;
+  const row=document.createElement("div");row.className="task"+(isDone?" done":"");
+  const cb=document.createElement("input");cb.type="checkbox";cb.checked=isDone;cb.id="task"+i;cb.setAttribute("aria-label","Concluir tarefa "+(i+1));
+  cb.addEventListener("change",()=>{isDone?completed.delete(i):completed.add(i);localStorage.setItem("missao30",JSON.stringify([...completed]));render();});
+  const label=document.createElement("label");label.htmlFor=cb.id;
+  const num=document.createElement("span");num.className="num";num.textContent=String(i+1).padStart(2,"0")+". ";
+  label.append(num,document.createTextNode(t[0]));
+  const tag=document.createElement("span");tag.className="tag";tag.textContent=t[1];
+  row.append(cb,label,tag);el("tasks").append(row);
+ });
+}
+el("search").addEventListener("input",render);el("filter").addEventListener("change",render);
+el("reset").addEventListener("click",()=>{if(confirm("Zerar todas as tarefas concluídas e o XP?")){completed.clear();localStorage.removeItem("missao30");render();}});
+render();
+</script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script></body></html>

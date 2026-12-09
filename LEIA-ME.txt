@@ -1,0 +1,7 @@
+Missão 30 — PWA
+1. Hospede o conteúdo desta pasta em um endereço HTTPS (ex.: GitHub Pages ou outro serviço de hospedagem estática).
+2. No Samsung, abra o endereço pelo Chrome.
+3. Menu ⋮ > Instalar app (ou Adicionar à tela inicial).
+4. Confirme. O app abre em janela própria e pode funcionar offline após a primeira visita.
+
+Observação: abrir o HTML diretamente como arquivo não permite instalar como PWA. É necessário HTTPS ou localhost para o service worker.
